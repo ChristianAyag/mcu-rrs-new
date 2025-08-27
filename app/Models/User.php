@@ -50,7 +50,15 @@ class User extends Authenticatable
         'userPassword',
         'remember_token',
     ];
-
+    public function getAuthPassword()
+    {
+        return $this->pi_Password;
+    }
+    public function classifications()
+    {
+        return $this->hasOne(Classification::class, 'pi_ID', 'pi_ID');
+    }
+    
     /**
      * Get the attributes that should be cast.
      *

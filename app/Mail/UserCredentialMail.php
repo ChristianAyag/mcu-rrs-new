@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -14,15 +13,15 @@ class UserCredentialMail extends Mailable
     use Queueable, SerializesModels;
 
     public $user;
-    public $plainPassword;
+    public $reviewClassification;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($user, $plainPassword)
+    public function __construct($user, $classification)
     {
         $this->user = $user;
-        $this->plainPassword = $plainPassword;
+        $this->reviewClassification = $classification; // ERB, IACUC, or BOTH
     }
 
     /**
@@ -41,11 +40,11 @@ class UserCredentialMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'email.credentials', // make sure this Blade exists
+            view: 'email.credentials', // Blade view
             with: [
                 'fname' => $this->user->pi_fname,
                 'id' => $this->user->pi_ID,
-                'password' => $this->plainPassword,
+                'classification' => $this->reviewClassification,
             ],
         );
     }

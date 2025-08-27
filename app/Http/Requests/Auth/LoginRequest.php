@@ -30,8 +30,8 @@ class LoginRequest extends FormRequest
     {
         //taga fetch ng data
         return [
-            'adminID' => ['required', 'string'],
-            'adminPassword' => ['required', 'string'],
+            'loginID' => ['required', 'string'],
+            'loginPW' => ['required', 'string'],
         ];
     }
 
@@ -45,16 +45,6 @@ class LoginRequest extends FormRequest
 
         //authenticator siya para kung tama ba yung credentials
         $this->ensureIsNotRateLimited();
-
-        $admin = Admin::where('adminID', $this->input('adminID'))->first();
-
-        if (!$admin || !Hash::check($this->input('adminPassword'), $admin->adminPassword)) {
-            RateLimiter::hit($this->throttleKey());
-
-            throw ValidationException::withMessages([
-                'adminID' => trans('auth.failed'),
-            ]);
-        }
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -75,7 +65,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'adminID' => trans('auth.throttle', [
+            'loginID' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -87,6 +77,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('adminID')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->input('loginID')).'|'.$this->ip());
     }
 }

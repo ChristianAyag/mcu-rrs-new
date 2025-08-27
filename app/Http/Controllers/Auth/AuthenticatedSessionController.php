@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Show the login form.
      */
     public function create(): View
     {
@@ -24,35 +24,67 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        //fetching request
-        $credentials = [
-            'adminID' => $request->input('adminID'),
-            'password' => $request->input('adminPassword'),
-        ];
+        $username = $request->input('loginID');  // your username field
+        $password = $request->input('loginPW'); // your password field
+        $prefix = strtolower(substr($username, 0, 1));
 
-        //validation if true
-        if (!Auth::guard('admin')->attempt($credentials, $request->boolean('remember'))) {
-        return back()->withErrors([
-                'adminID' => __('auth.failed'),
+        // Determine which table/guard to use
+        if ($prefix === 'p') {
+            // PI login (users table, default guard)
+            $credentials = [
+                'pi_ID' => $username,
+                'password' => $password,
+            ];
+            $guard = 'web'; // default
+        } elseif (in_array($prefix, ['s', 'e', 'i', 'r'])) {
+            // Admin login (admins table, admin guard)
+            $credentials = [
+                'adminID' => $username,
+                'password' => $password,
+            ];
+            $guard = 'admin';
+        } else {
+            return back()->withErrors([
+                'loginID' => 'Invalid username prefix.',
             ]);
         }
+
+        // Attempt login
+        if (!Auth::guard($guard)->attempt($credentials, $request->boolean('remember'))) {
+            return back()->withErrors([
+                'loginID' => __('auth.failed'),
+            ]);
+        }
+
         $request->session()->regenerate();
-        
-        //if tama, redirect
-        return redirect()->intended(route('superadmin.dashboard'));
+
+        // Redirect based on prefix
+        switch ($prefix) {
+            case 's': return redirect()->route('superadmin.dashboard');
+            case 'e': return redirect()->route('erbadmin.dashboard');
+            case 'i': return redirect()->route('iacucadmin.dashboard');
+            case 'r': return redirect()->route('reviewer.dashboard');
+            case 'p': return redirect()->route('student.dashboard');
+        }
+
+        return redirect()->route('login'); // fallback
     }
 
     /**
-     * Destroy an authenticated session.
+     * Logout the authenticated user.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('admin')->logout();
+        // Logout from whichever guard is active
+        if (Auth::guard('admin')->check()) {
+            Auth::guard('admin')->logout();
+        } else {
+            Auth::guard('web')->logout();
+        }
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }

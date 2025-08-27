@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PdfExportController;
+use App\Http\Controllers\ClassificationController;
+use Laravel\Tinker\ClassAliasAutoloader;
 
 //palitan mo nalang yung route name based sa form na tetest mo
 Route::get('/export-form2a', [PdfExportController::class, 'exportForm2A'])->name('export.form2a');
@@ -196,14 +199,34 @@ Route::get('/reviewer/forms/form3e',function () {
 Route::get('/superadmin/permission-control', [AdminController::class, 'index'])->name('permission-control');
 Route::post('/superadmin/store', [AdminController::class, 'store'])->name('superadmin.store');
 
+//account classification
+Route::get('/superadmin/accounts-classifications',[ClassificationController::class,'index'])->name('accounts-classifications');
+Route::post('/classifications/{id}/update', [ClassificationController::class, 'update']);
+
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
 //Verification for login
 Route::get('/superadmin/dashboard', function () {
-    return view('superadmin.dashboard'); // create this view or controller action
+    return view('superadmin.dashboard');
 })->name('superadmin.dashboard');
+
+Route::get('/erbadmin/dashboard', function () {
+    return view('erbadmin.dashboard');
+})->name('erbadmin.dashboard');
+
+Route::get('/iacucadmin/dashboard', function () {
+    return view('iacucadmin.dashboard');
+})->name('iacucadmin.dashboard');
+
+Route::get('/reviewer/dashboard', function () {
+    return view('reviewer.dashboard');
+})->name('reviewer.dashboard');
+
+Route::get('/student/dashboard', function () {
+    return view('student.dashboard');
+})->name('student.dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

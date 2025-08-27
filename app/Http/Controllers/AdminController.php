@@ -66,10 +66,10 @@ public function store(Request $request)
     private function generateCustomID(string $adminAccess): string
     {
         $prefixMap = [
-            'reviewer' => 'r',
-            'iacucadmin' => 'i',
-            'erbadmin' => 'e',
-            'superadmin' => 's',
+            'Reviewer' => 'r',
+            'IACUC Admin' => 'i',
+            'ERB Admin' => 'e',
+            'Superadmin' => 's',
         ];
 
         $prefix = $prefixMap[$adminAccess] ?? 'x';

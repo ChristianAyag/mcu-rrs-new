@@ -80,8 +80,8 @@ class RegisteredUserController extends Controller
             $user->save();
         }
 
-        $plainPassword = $validate['pi_Password']; // store plain password before hashing
-        Mail::to($user->pi_Email)->send(new UserCredentialMail($user, $plainPassword));
+        //$plainPassword = $validate['pi_Password']; // store plain password before hashing
+        //Mail::to($user->pi_Email)->send(new UserCredentialMail($user, $plainPassword));
         /*
         $request->validate([
             'userLname' => ['required', 'string', 'max:255'],
@@ -106,7 +106,7 @@ class RegisteredUserController extends Controller
 
     private function generateCustomPIID(): string
     {
-         $prefix = 's';
+         $prefix = 'p';
 
         $latest = User::where('pi_ID', 'like', $prefix . '%')
             ->orderByDesc('pi_ID')
